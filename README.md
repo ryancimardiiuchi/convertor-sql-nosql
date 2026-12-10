@@ -51,22 +51,23 @@ Os ganhos de desempenho dependem do volume de dados e da máquina. Com poucos da
 
 ## Linguagens e tecnologias
 
-| Linguagem / tecnologia | Uso |
-|---|---|
-| JavaScript (Node.js) | servidor e lógica de migração |
-| JavaScript (navegador) | comportamento do painel |
-| HTML e CSS | estrutura e visual do painel |
-| SQL | criação das tabelas e consultas no MySQL |
-| Consultas do MongoDB (agregações) | contagem e comparação no MongoDB |
-| JSON | formato dos documentos e da API |
-| Batch e Shell | scripts para iniciar o sistema |
+<div align="center">
+<img src="https://skillicons.dev/icons?i=html,css,js,nodejs,express,mysql,mongodb" />
+</div>
 
-| Biblioteca | Para quê |
-|---|---|
-| `express` | servidor web e rotas da API |
-| `mysql2` | conexão e consultas no MySQL |
-| `mongoose` | conexão com o MongoDB (local ou Atlas) |
-| `dotenv` | configurações opcionais pelo arquivo `.env` |
+- **HTML5:** estruturação do painel web, com as abas de conexão, MySQL, migração, MongoDB e comparação.
+- **CSS3:** estilização da interface, organização visual, responsividade e tema claro ou escuro automático.
+- **JavaScript ES6+:** no navegador, o comportamento do painel, os eventos e a comunicação com o servidor; no servidor, toda a lógica de leitura, planejamento e migração dos dados.
+- **Node.js:** ambiente de execução do JavaScript no back-end.
+- **NPM:** gerenciamento das dependências e dos scripts do projeto.
+- **Express.js:** servidor web e rotas da API REST que ligam o painel aos bancos.
+- **MySQL (SQL):** banco relacional de origem. O SQL cria as tabelas e as chaves estrangeiras e consulta os dados.
+- **MongoDB:** banco NoSQL de destino, local ou no Atlas. As consultas de agregação contam e comparam os dados migrados.
+- **mysql2:** biblioteca de conexão e consultas no MySQL, com parâmetros seguros contra SQL injection.
+- **Mongoose:** biblioteca de conexão com o MongoDB.
+- **dotenv:** leitura das configurações opcionais do arquivo `.env`.
+- **JSON:** formato dos documentos do MongoDB e da comunicação entre o painel e a API.
+- **Batch e Shell:** scripts `iniciar.bat` e `iniciar.sh` que instalam as dependências e ligam o sistema sem uso do terminal.
 
 Módulos nativos do Node usados: `fs`, `path`, `url`, `child_process`.
 
@@ -221,5 +222,8 @@ iniciar.bat  iniciar.sh  package.json  .env.example
 - Linhas com chave estrangeira nula não entram em arrays embutidos; a validação aponta a diferença.
 - A validação compara quantidades, não o conteúdo de cada registro.
 - A decisão de embutir usa a média de filhos por pai, não o pior caso.
+- É uma migração completa, não uma sincronização contínua.
+- O painel escuta apenas em `127.0.0.1` e guarda as credenciais em `data/config.json`, no computador local.
+
 - É uma migração completa, não uma sincronização contínua.
 - O painel escuta apenas em `127.0.0.1` e guarda as credenciais em `data/config.json`, no computador local.
