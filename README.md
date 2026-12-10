@@ -1,3 +1,6 @@
+<img width="1917" height="1018" alt="Captura de tela 2026-12-09 183112" src="https://github.com/user-attachments/assets/ed8999d2-b0d1-4fc4-a752-798e24830754" />
+
+
 # RotaViva · Ponte SQL → NoSQL
 
 ## Descrição do projeto
