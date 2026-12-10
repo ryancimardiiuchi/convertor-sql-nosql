@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RotaViva · Ponte SQL → NoSQL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>RotaViva <small>Ponte SQL → NoSQL</small></h1>
+        <p>Migração automática de MySQL para MongoDB, sem terminal.</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-mysql"><i></i>MySQL</span>
+      <span class="chip" id="chip-mongo"><i></i>MongoDB</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="inicio" class="on">1 · Início</button>
+    <button data-tab="mysql">2 · MySQL</button>
+    <button data-tab="migracao">3 · Migração</button>
+    <button data-tab="mongo">4 · MongoDB</button>
+    <button data-tab="comparar">5 · Comparar</button>
+  </nav>
+
+  <main>
+
+    <section id="tab-inicio" class="panel on">
+      <div class="grid2">
+        <div class="card">
+          <h2>Conexões</h2>
+          <p class="hint">Valores padrão servem para MySQL e MongoDB instalados neste computador. Para o MongoDB Atlas, cole a URI de conexão.</p>
+          <div class="cols">
+            <fieldset>
+              <legend><span class="dot blue"></span>MySQL</legend>
+              <label>Host <input id="my-host"></label>
+              <label>Porta <input id="my-port" type="number"></label>
+              <label>Usuário <input id="my-user"></label>
+              <label>Senha <input id="my-password" type="password" autocomplete="off"></label>
+              <label>Banco <input id="my-database"></label>
+            </fieldset>
+            <fieldset>
+              <legend><span class="dot green"></span>MongoDB</legend>
+              <label>URI <input id="mo-uri" autocomplete="off"></label>
+              <label>Banco <input id="mo-database"></label>
+            </fieldset>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-test">Testar conexões</button>
+            <button class="btn ghost" id="btn-save">Salvar</button>
+          </div>
+          <div id="test-result" class="result"></div>
+        </div>
+
+        <div class="card">
+          <h2>Fluxo automático</h2>
+          <p class="hint">Um clique: salva as conexões, cria o banco e as tabelas no MySQL, popula com dados de exemplo, planeja e migra para o MongoDB, e valida as contagens.</p>
+          <label>Volume dos dados de exemplo
+            <select id="auto-preset">
+              <option value="pequeno">Pequeno — ~100 entregas (tudo embutido)</option>
+              <option value="medio" selected>Médio — ~50 mil leituras de sensor</option>
+              <option value="grande">Grande — ~300 mil leituras de sensor</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button class="btn primary" id="btn-auto">Configurar e migrar tudo</button>
+          </div>
+          <ol class="steps" id="auto-steps">
+            <li data-step="save">Salvar conexões</li>
+            <li data-step="test">Testar MySQL e MongoDB</li>
+            <li data-step="setup">Criar banco, tabelas e dados no MySQL</li>
+            <li data-step="plan">Planejar a migração</li>
+            <li data-step="migrate">Migrar para o MongoDB</li>
+            <li data-step="validate">Validar contagens</li>
+          </ol>
+          <div id="auto-result" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mysql" class="panel">
+      <div class="card">
+        <h2>Banco relacional (MySQL)</h2>
+        <p class="hint">Recria as tabelas de exemplo (clientes, veículos, entregas, comprovantes, mensagens, leituras de sensores) no banco informado e popula com o volume escolhido. Dados existentes nessas tabelas são apagados.</p>
+        <div class="inline">
+          <select id="my-preset">
+            <option value="pequeno">Pequeno</option>
+            <option value="medio">Médio</option>
+            <option value="grande">Grande</option>
+          </select>
+          <button class="btn" id="btn-setup">Criar banco e popular</button>
+          <span id="setup-msg" class="msg"></span>
+        </div>
+      </div>
+      <div class="grid2 wide-right">
+        <div class="card"><h3>Tabelas</h3><div id="my-tables" class="list empty">Nada por aqui ainda.</div></div>
+        <div class="card"><h3 id="my-rows-title">Linhas</h3><div id="my-rows" class="scroll empty">Escolha uma tabela.</div>
+          <div class="pager" id="my-pager" hidden><button class="btn small ghost" id="my-prev">‹</button><span id="my-page"></span><button class="btn small ghost" id="my-next">›</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-migracao" class="panel">
+      <div class="card">
+        <h2>Plano de migração</h2>
+        <p class="hint">O planejador lê o esquema do MySQL (tabelas e chaves estrangeiras) e decide como cada tabela vira documento. Você pode aceitar o automático ou forçar uma estratégia.</p>
+        <div class="inline">
+          <label class="inline-label">Embutir até <input id="embed-limit" type="number" min="1" value="100" class="num"> registros por pai</label>
+          <button class="btn ghost" id="btn-plan">Recalcular plano</button>
+        </div>
+        <div class="scroll"><table class="tbl" id="plan-table"><thead><tr><th>Tabela</th><th class="r">Linhas</th><th>Estratégia</th><th>Destino no MongoDB</th><th>Por quê</th></tr></thead><tbody></tbody></table></div>
+        <div class="inline top-gap">
+          <label class="check"><input type="checkbox" id="clear-target" checked> Limpar coleções de destino antes</label>
+          <button class="btn primary" id="btn-migrate">Migrar agora</button>
+        </div>
+      </div>
+      <div class="card" id="progress-card" hidden>
+        <h3>Andamento</h3>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <div class="bar-label" id="bar-label"></div>
+        <pre class="log" id="log"></pre>
+        <div id="validation"></div>
+      </div>
+    </section>
+
+    <section id="tab-mongo" class="panel">
+      <div class="grid2 wide-right">
+        <div class="card"><h3>Coleções</h3><div id="mo-colls" class="list empty">Nada por aqui ainda.</div></div>
+        <div class="card"><h3 id="mo-title">Documentos</h3><div id="mo-docs" class="empty">Escolha uma coleção.</div>
+          <div class="pager" id="mo-pager" hidden><button class="btn small ghost" id="mo-prev">‹</button><span id="mo-page"></span><button class="btn small ghost" id="mo-next">›</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-comparar" class="panel">
+      <div class="card">
+        <h2>Mesma pergunta, duas bases</h2>
+        <p class="hint">Mede consultas equivalentes no MySQL e no MongoDB com os dados que estão agora nos dois. Os tempos dependem do volume e da máquina: com dados pequenos o MySQL costuma empatar ou ganhar; use o volume Médio ou Grande para ver o efeito.</p>
+        <div class="actions"><button class="btn primary" id="btn-bench">Rodar comparação</button><span id="bench-msg" class="msg"></span></div>
+        <div id="bench-out"></div>
+      </div>
+      <div class="card">
+        <h2>Esquema flexível</h2>
+        <p class="hint">Registre uma leitura de sensor com campos novos, sem ninguém alterar tabela. No MongoDB o documento aceita qualquer campo; no MySQL o que não for coluna vai para a coluna JSON <code>atributos</code>.</p>
+        <div class="cols">
+          <label>ID do veículo <input id="flex-id" type="number" min="1" value="1"></label>
+          <label>Campos (JSON)
+            <textarea id="flex-json" rows="5" spellcheck="false">{
+  "tipo_dado": "pressao_pneu",
+  "valor": "32psi",
+  "pneu": "dianteiro_esquerdo"
+}</textarea>
+          </label>
+        </div>
+        <div class="actions"><button class="btn" id="btn-flex">Inserir nos dois bancos</button></div>
+        <div id="flex-out" class="cols"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
